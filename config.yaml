@@ -1,0 +1,75 @@
+version: "1.0.0"
+
+global_config:
+  environment: development
+
+  region_routing:
+    strategy: fixed
+    allowed_regions:
+      - local
+    default_region: local
+    cross_region_failover: false
+
+  security:
+    strict_validation: false   # DEV: allow relaxed validation
+    clock_skew_seconds: 30
+    rate_limits:
+      api_rps: 100
+      ws_connections: 50
+
+  observability:
+    log_level: INFO
+    metrics_enabled: true
+    tracing_enabled: false
+
+tenant_config:
+  tenant_id: local-tenant
+
+  auth:
+    mode: internal        # ✅ CHANGED: no external JWKS
+    internal:
+      jwt:
+        algorithm: HS256
+        secret: dev-secret
+        issuer: video-sdk
+        audience: video-sdk
+
+  policy:
+    default_role: host    # ✅ CHANGED: aligns with DB + room:create
+    role_permissions:
+      host:
+        - room:create
+        - room:join
+        - room:leave
+        - media:connect
+        - ws:connect
+
+      guest:
+        - room:join
+        - media:connect
+        - ws:connect
+
+  limits:
+    max_rooms_per_day: 10
+    max_concurrent_rooms: 5
+    max_participants_per_room: 4
+    max_room_duration_seconds: 3600
+
+app_config:
+  app_id: local-app
+
+  media:
+    default_audio: true
+    default_video: true
+    default_video_quality: "360p"
+
+    simulcast:
+      enabled: false
+      layers: []
+
+    screen_share:
+      enabled: true
+      max_resolution: "1080p"
+
+  recording:
+    enabled: false
